@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media Scheduling Platform — Live Demo</title>
+<meta name="description" content="Compose, schedule and organize social media posts across platforms with a working browser demo. Core PHP 8.3 + MySQL, official OAuth only.">
+<style>
+:root{--bg:#fff7f2;--ink:#2b1538;--muted:#6f5b7d;--card:#ffffff;--line:#f0ddec;--violet:#7c3aed;--pink:#ec4899;--orange:#f97316;--teal:#0d9488;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.6;
+background:radial-gradient(900px 480px at 90% -5%,rgba(236,72,153,.20),transparent 60%),radial-gradient(800px 500px at -10% 15%,rgba(249,115,22,.16),transparent 60%),linear-gradient(180deg,#fff7f2,#fdf2f8 55%,#f5f3ff)}
+a{color:var(--violet)}button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+.wrap{max-width:1180px;margin-left:auto;margin-right:auto;padding-left:clamp(18px,4vw,40px);padding-right:clamp(18px,4vw,40px)}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(255,247,242,.78);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);text-decoration:none;font-size:1.05rem}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--violet),var(--pink),var(--orange));display:grid;place-items:center;color:#fff;flex:none}
+.nav-links{display:flex;gap:22px;margin-left:auto}.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}.btn-primary{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;box-shadow:0 10px 28px rgba(236,72,153,.35)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-sm{padding:8px 16px;font-size:.9rem}.btn-danger{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+#menuBtn{display:none;margin-left:auto;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px}
+.hero{padding-top:70px;padding-bottom:54px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:#fdf2f8;border:1px solid #fbcfe8;color:#be185d;border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.08;margin:18px 0 16px;letter-spacing:-.02em}
+.grad{background:linear-gradient(90deg,var(--violet),var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.12rem;max-width:34rem}.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.hero-note{color:var(--muted);font-size:.9rem;margin-top:16px}
+.mock{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 30px 70px rgba(124,58,237,.18)}
+.mock-bar{display:flex;gap:7px;margin-bottom:16px}.mock-bar span{width:11px;height:11px;border-radius:50%}
+.mock-post{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.mock-post b{font-size:.92rem}.mock-post p{margin:4px 0;color:var(--muted);font-size:.92rem}
+.chip{display:inline-block;border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800}
+.chip-ig{background:#fdf2f8;color:#be185d}.chip-x{background:#f1f5f9;color:#0f172a}.chip-li{background:#eff6ff;color:#1d4ed8}.chip-fb{background:#eef2ff;color:#3730a3}.chip-yt{background:#fef2f2;color:#b91c1c}
+.chip-sched{background:#ecfdf5;color:#047857}.chip-draft{background:#fffbeb;color:#b45309}.chip-pending{background:#f5f3ff;color:#6d28d9}
+section{padding-top:54px;padding-bottom:54px}h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 10px;letter-spacing:-.01em}
+.section-lead{color:var(--muted);max-width:47rem;margin:0 0 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 14px 40px rgba(124,58,237,.07)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:#fdf2f8;color:var(--pink);margin-bottom:14px}
+.card h3{margin:0 0 8px}.card p{color:var(--muted);margin:0}
+.tool-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.badge{display:inline-block;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:6px}
+input[type=text],input[type=search],input[type=url],input[type=datetime-local],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px 14px;outline:none}
+textarea{resize:vertical;min-height:110px}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(236,72,153,.18)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.platform-picker{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.plat-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700;color:var(--muted)}
+.plat-btn.on{border-color:var(--pink);color:#be185d;background:#fdf2f8;box-shadow:0 6px 18px rgba(236,72,153,.18)}
+.counter{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;color:var(--muted);padding:7px 0;border-bottom:1px dashed var(--line)}
+.counter b{color:var(--ink)}.counter.over{color:#be123c;font-weight:700}.counter.over b{color:#be123c}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.tab-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 20px;font-weight:700;color:var(--muted)}
+.tab-btn.on{background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;border-color:transparent}
+.post-item{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.post-item p{margin:8px 0;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.post-meta{color:var(--muted);font-size:.87rem}
+.post-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-day{border:1px solid var(--line);border-radius:12px;min-height:74px;padding:8px;background:#fff;text-align:left;font-size:.85rem}
+.cal-day.today{border-color:var(--pink);background:#fdf2f8}.cal-day.selected{outline:2px solid var(--violet)}
+.cal-day .n{font-weight:800}.cal-day small{display:block;color:var(--muted)}
+.cal-dots{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}.cal-dots span{width:9px;height:9px;border-radius:50%}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:14px}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.chart-bar{width:100%;max-width:52px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--pink),var(--violet));min-height:6px}
+.chart-col small{color:var(--muted);font-size:.76rem;text-align:center}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}.stat b{font-size:1.45rem;display:block}.stat span{color:var(--muted);font-size:.84rem}
+.connect-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-bottom:11px;background:#fff}
+.connect-row small{display:block;color:var(--muted)}
+.price-card{position:relative}.price{font-size:2.4rem;font-weight:800;margin:10px 0 2px}.price span{font-size:.95rem;color:var(--muted);font-weight:600}
+.price-card ul{list-style:none;padding:0;margin:18px 0 24px;color:var(--muted)}.price-card li{margin:9px 0;padding-left:26px;position:relative}
+.price-card li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.pop{border-color:#f9a8d4;box-shadow:0 18px 50px rgba(236,72,153,.16)}
+.pop-tag{position:absolute;top:-13px;right:20px;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:4px 13px}
+.faq-item{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:#fff;overflow:hidden}
+.faq-q{width:100%;text-align:left;background:none;border:0;color:var(--ink);font-weight:700;padding:18px 20px;display:flex;justify-content:space-between;gap:14px}
+.faq-a{display:none;padding:0 20px 18px;color:var(--muted)}.faq-item.open .faq-a{display:block}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:#2b1538;color:#fff;border-radius:14px;padding:13px 20px;z-index:120;transition:transform .25s;max-width:min(92vw,560px);box-shadow:0 18px 45px rgba(0,0,0,.35);font-weight:600}
+#toast.show{transform:translate(-50%,0)}
+.modal-bg{position:fixed;inset:0;background:rgba(43,21,56,.55);backdrop-filter:blur(4px);z-index:100;display:none;place-items:center;padding:18px}
+.modal-bg.open{display:grid}
+.modal{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:30px;max-height:88vh;overflow:auto}
+.modal h3{margin-top:0}.modal ol{color:var(--muted);padding-left:20px}.modal li{margin:8px 0}
+footer{border-top:1px solid var(--line);padding-top:36px;padding-bottom:44px;color:var(--muted);font-size:.92rem}
+.footer-in{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.muted{color:var(--muted)}.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:46px}.grid3,.grid2,.form-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}
+.nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(255,247,242,.98);padding:18px clamp(18px,4vw,40px);border-bottom:1px solid var(--line)}
+.nav-links.open{display:flex}#menuBtn{display:block}.nav-cta{display:none}.cal-day{min-height:56px;padding:6px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap nav-in">
+  <a class="logo" href="#top"><span class="logo-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h4"/></svg></span>Social Scheduler</a>
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false">☰ Menu</button>
+  <div class="nav-links" id="navLinks">
+    <a href="#tool">Live Tool</a><a href="#connect">Connect</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    <a href="https://github.com/shubhamgautambagde/social-media-scheduling-platform" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <a class="btn btn-primary btn-sm nav-cta" href="#tool">Try the demo</a>
+</div></nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <span class="eyebrow">● Working interactive demo</span>
+    <h1>Plan a week of posts in one sitting — <span class="grad">for every platform.</span></h1>
+    <p class="lead">Compose once, check each platform’s character limit, schedule into a visual calendar and queue, and export everything for manual posting. No account passwords, ever — real publishing uses official OAuth only.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#tool">Open the scheduler →</a>
+      <button class="btn btn-ghost" id="heroSampleBtn" type="button">Load sample posts</button>
+    </div>
+    <p class="hero-note">This demo simulates the queue in your browser and never posts anywhere. Analytics shown are labeled sample data.</p>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mock-bar"><span style="background:#fb7185"></span><span style="background:#fbbf24"></span><span style="background:#34d399"></span></div>
+    <div class="mock-post"><span class="chip chip-ig">Instagram</span> <span class="chip chip-sched">Scheduled · Tomorrow 10:00</span><p>New collection drops this Friday. Set your reminder and tell us your favorite color below. #launch</p></div>
+    <div class="mock-post"><span class="chip chip-x">X</span> <span class="chip chip-sched">Scheduled · Tomorrow 13:30</span><p>Three lessons from shipping our first product — a short thread.</p></div>
+    <div class="mock-post"><span class="chip chip-li">LinkedIn</span> <span class="chip chip-pending">Pending approval</span><p>We are hiring a content designer. Here is what the role looks like…</p></div>
+    <div class="mock-post" style="margin-bottom:0"><span class="chip chip-fb">Facebook</span> <span class="chip chip-draft">Draft</span><p>Weekend workshop photos are almost ready to share.</p></div>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="tool">
+  <div class="tool-head"><h2>Scheduler workspace</h2><span class="badge">Queue simulation — nothing is posted</span></div>
+  <p class="section-lead">Compose, draft, schedule, edit, duplicate and filter posts. Everything is stored only in this browser (localStorage), and you can export CSV or JSON for manual posting until official OAuth publishing is connected in the full app.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn on" data-tab="compose" type="button">Compose</button>
+    <button class="tab-btn" data-tab="queue" type="button">Queue &amp; Drafts</button>
+    <button class="tab-btn" data-tab="calendar" type="button">Calendar</button>
+    <button class="tab-btn" data-tab="analytics" type="button">Analytics (Sample)</button>
+  </div>
+
+  <div class="card tab-panel" id="panel-compose">
+    <h3 id="composerTitle">Compose a post</h3>
+    <label>Platforms (pick one or more)</label>
+    <div class="platform-picker" id="platformPicker"></div>
+    <div style="margin-top:14px">
+      <label for="caption">Caption</label>
+      <textarea id="caption" placeholder="Write your post… Add #hashtags and a link if you like."></textarea>
+    </div>
+    <div id="counters" aria-live="polite"></div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn btn-ghost btn-sm tag-btn" data-tags="#smallbusiness #marketingtips" type="button">+ Business hashtags</button>
+      <button class="btn btn-ghost btn-sm tag-btn" data-tags="#launch #newproduct #comingsoon" type="button">+ Launch hashtags</button>
+      <button class="btn btn-ghost btn-sm tag-btn" data-tags="#community #behindthescenes" type="button">+ Community hashtags</button>
+    </div>
+    <div class="form-grid" style="margin-top:18px">
+      <div><label for="linkUrl">Link URL (optional)</label><input type="url" id="linkUrl" placeholder="https://example.com/offer"></div>
+      <div><label for="mediaUrl">Media URL (optional)</label><input type="url" id="mediaUrl" placeholder="https://example.com/photo.jpg"></div>
+      <div><label for="when">Schedule date &amp; time</label><input type="datetime-local" id="when"></div>
+      <div><label for="tz">Timezone</label>
+        <select id="tz"><option>Asia/Kolkata</option><option>UTC</option><option>America/New_York</option><option>Europe/London</option><option>Asia/Dubai</option><option>Australia/Sydney</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="scheduleBtn" type="button">Schedule post (simulation)</button>
+      <button class="btn btn-ghost" id="draftBtn" type="button">Save draft</button>
+      <button class="btn btn-ghost" id="pendingBtn" type="button">Send for approval</button>
+      <button class="btn btn-ghost" id="clearBtn" type="button">Clear composer</button>
+    </div>
+    <p id="composerStatus" class="muted" role="status" style="margin:14px 0 0"></p>
+  </div>
+
+  <div class="card tab-panel" id="panel-queue" hidden>
+    <h3>Queue, drafts &amp; approvals</h3>
+    <p class="muted" style="margin-bottom:16px">Scheduled items are a labeled simulation — they are <strong>not</strong> published. Export or copy a post to publish it manually.</p>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div><label for="filterStatus">Filter by status</label>
+        <select id="filterStatus"><option value="all">All statuses</option><option value="scheduled">Scheduled (simulation)</option><option value="draft">Draft</option><option value="pending">Pending approval</option></select></div>
+      <div><label for="filterPlatform">Filter by platform</label>
+        <select id="filterPlatform"><option value="all">All platforms</option></select></div>
+      <div><label for="filterSearch">Search captions</label><input type="search" id="filterSearch" placeholder="Search posts…"></div>
+      <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="exportCsvBtn" type="button">Export CSV</button>
+        <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button">Export JSON</button>
+        <button class="btn btn-danger btn-sm" id="clearAllBtn" type="button">Delete all posts</button>
+      </div>
+    </div>
+    <div id="postList"></div>
+  </div>
+
+  <div class="card tab-panel" id="panel-calendar" hidden>
+    <div class="tool-head"><h3 style="margin:0" id="calTitle">Calendar</h3>
+      <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" id="calPrev" type="button">← Prev month</button><button class="btn btn-ghost btn-sm" id="calToday" type="button">Today</button><button class="btn btn-ghost btn-sm" id="calNext" type="button">Next month →</button></div></div>
+    <p class="muted">Dots show scheduled or drafted posts. Click a day to see its posts below.</p>
+    <div class="cal-grid" id="calGrid" style="margin-top:14px"></div>
+    <h3 style="margin-top:24px" id="calDayTitle">Selected day</h3>
+    <div id="calDayPosts"></div>
+  </div>
+
+  <div class="card tab-panel" id="panel-analytics" hidden>
+    <div class="tool-head"><h3 style="margin:0">Analytics overview</h3><span class="badge">Sample data</span></div>
+    <p class="muted" style="margin-bottom:18px">Simulated last-7-days performance for demonstration. Real analytics need each platform’s official API connected with your own developer app.</p>
+    <div class="form-grid" style="margin-bottom:18px">
+      <div><label for="analyticsPlatform">Platform</label><select id="analyticsPlatform"><option value="all">All platforms (sample)</option></select></div>
+      <div><label for="analyticsMetric">Metric</label>
+        <select id="analyticsMetric"><option value="impressions">Impressions</option><option value="engagement">Engagement</option><option value="clicks">Link clicks</option></select></div>
+    </div>
+    <div class="stat-grid" id="analyticsStats"></div>
+    <div class="chart" id="analyticsChart"></div>
+    <p class="muted" id="analyticsNote"></p>
+  </div>
+</section>
+
+<section class="wrap" id="connect">
+  <h2>Connect accounts — official OAuth only</h2>
+  <p class="section-lead">This platform will never ask for your social media password. Real connections happen through each platform’s official OAuth sign-in, where you approve access on the platform’s own website and can revoke it at any time.</p>
+  <div id="connectList"></div>
+</section>
+
+<section class="wrap" id="features">
+  <h2>What the full app does</h2>
+  <p class="section-lead">A self-hosted Core PHP 8.3 + MySQL application — no framework, no Composer, cPanel-friendly.</p>
+  <div class="grid3">
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div><h3>Per-platform composer</h3><p>Character, hashtag and media limits validated per platform — including X counting every URL as 23 characters.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Calendar &amp; queue</h3><p>Month and week calendar views plus a job queue, with timezone-aware scheduling stored in UTC and recurring posts.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></div><h3>Workspaces &amp; approvals</h3><p>Brands as workspaces with owner, editor, approver and viewer roles, and a draft → pending → approved workflow.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><h3>Analytics records</h3><p>Manual entry or CSV import of impressions, likes, comments, shares and clicks, with charts computed from your records.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><h3>CSV bulk import</h3><p>Import a spreadsheet of posts as drafts — invalid rows are reported and skipped, approval is never bypassed.</p></div>
+    <div class="card"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Honest publisher</h3><p>Due jobs for unconnected accounts are marked blocked — never fake-published. Publishing starts only with real OAuth tokens.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="pricing">
+  <h2>Simple sample pricing</h2>
+  <p class="section-lead">Sample prices for demonstration — no payment gateway is connected, so nothing can be purchased or charged in this build.</p>
+  <div class="grid3">
+    <div class="card price-card"><h3>Free</h3><p class="price">₹0<span>/month</span></p><ul><li>3 account records</li><li>2 team seats</li><li>50 scheduled posts/month</li><li>Calendar &amp; drafts</li></ul><button class="btn btn-ghost plan-btn" data-plan="Free" type="button">Choose Free</button></div>
+    <div class="card price-card pop"><span class="pop-tag">Most popular</span><h3>Starter</h3><p class="price">₹999<span>/month</span></p><ul><li>10 account records</li><li>5 team seats</li><li>300 scheduled posts/month</li><li>Approval workflow &amp; CSV import</li></ul><button class="btn btn-primary plan-btn" data-plan="Starter" type="button">Choose Starter</button></div>
+    <div class="card price-card"><h3>Business</h3><p class="price">₹2,499<span>/month</span></p><ul><li>30 account records</li><li>15 team seats</li><li>1,500 scheduled posts/month</li><li>Analytics &amp; hashtag sets</li></ul><button class="btn btn-ghost plan-btn" data-plan="Business" type="button">Choose Business</button></div>
+  </div>
+  <p id="planStatus" class="muted" role="status"></p>
+</section>
+
+<section class="wrap" id="faq">
+  <h2>FAQ &amp; honest limits</h2>
+  <p class="section-lead">What this demo simulates, and what the full app needs from you.</p>
+  <div class="faq-item"><button class="faq-q" type="button">Does this demo actually post to my accounts?<span>+</span></button><div class="faq-a">No. Scheduling here is a labeled simulation stored in your browser. Nothing is sent to any platform. Export CSV/JSON or copy a caption to post manually.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">Will you ever ask for my Instagram or Facebook password?<span>+</span></button><div class="faq-a">Never. Real publishing must use each platform’s official OAuth flow: you sign in on the platform’s own site, approve specific permissions, and can revoke access anytime. Any tool asking for your password directly is a security and account-ban risk.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">What is needed to enable real publishing?<span>+</span></button><div class="faq-a">Your own developer app on each platform (Meta, X, LinkedIn, etc.), app review for publishing permissions, encrypted OAuth token storage, and wiring the publisher to each official API. The README roadmap explains the order.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">Are the analytics real?<span>+</span></button><div class="faq-a">No — they are labeled sample data. In the full app, analytics come from records you enter or CSV-import until official platform APIs are connected.</div></div>
+  <div class="faq-item"><button class="faq-q" type="button">How do I run the full app?<span>+</span></button><div class="faq-a">Clone the GitHub repo, then either run the labeled SQLite demo with <code>php -S localhost:8226 -t public</code> or install on PHP 8.3 + MySQL hosting via the included installer. See the README for step-by-step instructions.</div></div>
+</section>
+</main>
+
+<footer><div class="wrap footer-in">
+  <span>Social Media Scheduling Platform — Core PHP 8.3 + MySQL. Built by Shubham Bagde.</span>
+  <span><a href="#tool">Live Tool</a> · <a href="#pricing">Pricing</a> · <a href="https://github.com/shubhamgautambagde/social-media-scheduling-platform" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
+
+<div class="modal-bg" id="oauthModal" role="dialog" aria-modal="true" aria-labelledby="oauthTitle">
+  <div class="modal">
+    <h3 id="oauthTitle">Connect with official OAuth</h3>
+    <div id="oauthBody"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="oauthPlanBtn" type="button">Mark setup as planned</button>
+      <button class="btn btn-ghost" id="oauthCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PLATFORMS={
+  instagram:{name:"Instagram",limit:2200,chip:"chip-ig",color:"#ec4899",oauth:"Meta for Developers app with Instagram Graph API permissions and App Review."},
+  facebook:{name:"Facebook",limit:5000,chip:"chip-fb",color:"#4f46e5",oauth:"Meta for Developers app with Pages publishing permissions and App Review."},
+  x:{name:"X (Twitter)",limit:280,chip:"chip-x",color:"#0f172a",oauth:"X Developer app with OAuth 2.0 PKCE and tweet.write scope."},
+  linkedin:{name:"LinkedIn",limit:3000,chip:"chip-li",color:"#1d4ed8",oauth:"LinkedIn Developer app with Share on LinkedIn / Community Management API approval."},
+  youtube:{name:"YouTube",limit:5000,chip:"chip-yt",color:"#dc2626",oauth:"Google Cloud project with YouTube Data API v3 and OAuth consent screen verification."}
+};
+let selected=new Set(["instagram"]), editingId=null, calCursor=new Date(), calSelected=null, oauthPlatform=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3600);}
+function uid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function posts(){try{return JSON.parse(localStorage.getItem("sms_posts")||"[]");}catch(e){return[];}}
+function savePosts(a){localStorage.setItem("sms_posts",JSON.stringify(a));renderPosts();renderCalendar();}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function weightedLength(text,platform){
+  if(platform!=="x")return [...text].length;
+  const urls=text.match(/https?:\/\/\S+/g)||[];
+  let len=[...text].length;urls.forEach(u=>len+=23-[...u].length);return len;
+}
+function renderPicker(){
+  $("#platformPicker").innerHTML=Object.entries(PLATFORMS).map(([k,p])=>
+    `<button type="button" class="plat-btn ${selected.has(k)?"on":""}" data-plat="${k}" aria-pressed="${selected.has(k)}">${p.name}</button>`).join("");
+  $$("#platformPicker .plat-btn").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.plat;
+    if(selected.has(k)&&selected.size===1){toast("Keep at least one platform selected.");return;}
+    selected.has(k)?selected.delete(k):selected.add(k);renderPicker();renderCounters();
+  }));
+}
+function renderCounters(){
+  const text=$("#caption").value;
+  $("#counters").innerHTML=[...selected].map(k=>{
+    const p=PLATFORMS[k], len=weightedLength(text,k), over=len>p.limit;
+    return `<div class="counter ${over?"over":""}"><span>${p.name}${k==="x"?" (URLs count as 23)":""}</span><span><b>${len}</b> / ${p.limit.toLocaleString("en-IN")} characters${over?" — over limit":""}</span></div>`;
+  }).join("");
+  const anyOver=[...selected].some(k=>weightedLength(text,k)>PLATFORMS[k].limit);
+  $("#scheduleBtn").disabled=anyOver;$("#pendingBtn").disabled=anyOver;
+  $("#composerStatus").textContent=anyOver?"Shorten the caption to fit every selected platform before scheduling.":"";
+}
+function collectPost(status){
+  const caption=$("#caption").value.trim();
+  if(!caption){toast("Write a caption first.");$("#caption").focus();return null;}
+  if([...selected].some(k=>weightedLength(caption,k)>PLATFORMS[k].limit)){toast("Caption is over the limit for a selected platform.");return null;}
+  let when=$("#when").value;
+  if(status==="scheduled"){
+    if(!when){const d=new Date(Date.now()+3600e3);when=d.toISOString().slice(0,16);$("#when").value=when;}
+    if(new Date(when)<=new Date()){toast("Pick a future date and time to schedule.");return null;}
+  }
+  return {id:editingId||uid(),caption,platforms:[...selected],link:$("#linkUrl").value.trim(),media:$("#mediaUrl").value.trim(),
+    when:when||"",tz:$("#tz").value,status,createdAt:new Date().toISOString()};
+}
+function submitPost(status){
+  const post=collectPost(status);if(!post)return;
+  const all=posts(), idx=all.findIndex(p=>p.id===post.id);
+  if(idx>=0)all[idx]=post;else all.unshift(post);
+  savePosts(all);
+  toast(status==="scheduled"?"Post added to the simulated queue — not published. Export or copy it to post manually.":
+        status==="pending"?"Post sent for approval (demo workflow).":"Draft saved in this browser.");
+  clearComposer();switchTab("queue");
+}
+function clearComposer(){
+  editingId=null;$("#caption").value="";$("#linkUrl").value="";$("#mediaUrl").value="";
+  $("#composerTitle").textContent="Compose a post";$("#scheduleBtn").textContent="Schedule post (simulation)";
+  renderCounters();
+}
+function statusChip(s){return s==="scheduled"?'<span class="chip chip-sched">Scheduled · simulation</span>':s==="pending"?'<span class="chip chip-pending">Pending approval</span>':'<span class="chip chip-draft">Draft</span>';}
+function postHtml(p){
+  const when=p.when?new Date(p.when).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})+" ("+esc(p.tz)+")":"No date set";
+  return `<div class="post-item" data-id="${p.id}">
+    <div>${p.platforms.map(k=>`<span class="chip ${PLATFORMS[k].chip}">${PLATFORMS[k].name}</span>`).join(" ")} ${statusChip(p.status)}</div>
+    <p>${esc(p.caption)}</p>
+    <div class="post-meta">${when}${p.link?" · Link: "+esc(p.link):""}${p.media?" · Media attached (URL record)":""}</div>
+    <div class="post-actions">
+      <button class="btn btn-ghost btn-sm act-edit" type="button">Edit</button>
+      <button class="btn btn-ghost btn-sm act-dup" type="button">Duplicate</button>
+      <button class="btn btn-ghost btn-sm act-copy" type="button">Copy for manual posting</button>
+      ${p.status!=="scheduled"?'<button class="btn btn-ghost btn-sm act-sched" type="button">Move to queue</button>':""}
+      ${p.status==="pending"?'<button class="btn btn-ghost btn-sm act-approve" type="button">Approve</button>':""}
+      <button class="btn btn-danger btn-sm act-del" type="button">Delete</button>
+    </div></div>`;
+}
+function bindPostActions(container){
+  container.querySelectorAll(".post-item").forEach(el=>{
+    const id=el.dataset.id;
+    const on=(sel,fn)=>{const b=el.querySelector(sel);if(b)b.addEventListener("click",()=>fn(id));};
+    on(".act-edit",editPost);on(".act-dup",duplicatePost);on(".act-copy",copyPost);
+    on(".act-del",deletePost);on(".act-sched",id=>setStatus(id,"scheduled"));on(".act-approve",id=>setStatus(id,"scheduled"));
+  });
+}
+function renderPosts(){
+  const fs=$("#filterStatus").value, fp=$("#filterPlatform").value, q=$("#filterSearch").value.trim().toLowerCase();
+  let list=posts().filter(p=>(fs==="all"||p.status===fs)&&(fp==="all"||p.platforms.includes(fp))&&p.caption.toLowerCase().includes(q));
+  list.sort((a,b)=>(a.when||"9999").localeCompare(b.when||"9999"));
+  $("#postList").innerHTML=list.length?list.map(postHtml).join(""):'<div class="empty">No posts match. Compose one, or load the sample posts from the top of the page.</div>';
+  bindPostActions($("#postList"));
+}
+function editPost(id){
+  const p=posts().find(x=>x.id===id);if(!p)return;
+  editingId=id;selected=new Set(p.platforms);$("#caption").value=p.caption;$("#linkUrl").value=p.link||"";
+  $("#mediaUrl").value=p.media||"";$("#when").value=p.when||"";$("#tz").value=p.tz||"Asia/Kolkata";
+  $("#composerTitle").textContent="Edit post";$("#scheduleBtn").textContent="Save & schedule (simulation)";
+  renderPicker();renderCounters();switchTab("compose");toast("Post loaded into the composer.");
+}
+function duplicatePost(id){
+  const all=posts(),p=all.find(x=>x.id===id);if(!p)return;
+  all.unshift({...p,id:uid(),status:"draft",createdAt:new Date().toISOString()});savePosts(all);toast("Duplicated as a new draft.");
+}
+function deletePost(id){savePosts(posts().filter(p=>p.id!==id));toast("Post deleted.");}
+function setStatus(id,status){
+  const all=posts(),p=all.find(x=>x.id===id);if(!p)return;
+  if(status==="scheduled"&&(!p.when||new Date(p.when)<=new Date()))p.when=new Date(Date.now()+86400e3).toISOString().slice(0,16);
+  p.status=status;savePosts(all);toast(status==="scheduled"?"Moved to the simulated queue — not published.":"Status updated.");
+}
+async function copyPost(id){
+  const p=posts().find(x=>x.id===id);if(!p)return;
+  const text=p.caption+(p.link?"\n"+p.link:"");
+  try{await navigator.clipboard.writeText(text);toast("Caption copied — paste it into the platform app to post manually.");}
+  catch(e){toast("Copy blocked by the browser. Select the caption text and copy it manually.");}
+}
+function switchTab(name){
+  $$(".tab-btn").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+  $$(".tab-panel").forEach(p=>p.hidden=p.id!=="panel-"+name);
+  if(name==="calendar")renderCalendar();if(name==="analytics")renderAnalytics();if(name==="queue")renderPosts();
+}
+function renderCalendar(){
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $("#calTitle").textContent=calCursor.toLocaleString("en-IN",{month:"long",year:"numeric"});
+  const first=new Date(y,m,1),startDay=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  const byDay={};posts().forEach(p=>{if(p.when){const d=p.when.slice(0,10);(byDay[d]=byDay[d]||[]).push(p);}});
+  const today=new Date().toISOString().slice(0,10);
+  let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div style="font-weight:800;color:var(--muted);font-size:.82rem;text-align:center">${d}</div>`).join("");
+  for(let i=0;i<startDay;i++)html+="<div></div>";
+  for(let d=1;d<=days;d++){
+    const key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dayPosts=byDay[key]||[];
+    html+=`<button type="button" class="cal-day ${key===today?"today":""} ${key===calSelected?"selected":""}" data-day="${key}"><span class="n">${d}</span>${dayPosts.length?`<small>${dayPosts.length} post(s)</small><span class="cal-dots">${dayPosts.flatMap(p=>p.platforms).slice(0,6).map(k=>`<span style="background:${PLATFORMS[k].color}"></span>`).join("")}</span>`:""}</button>`;
+  }
+  $("#calGrid").innerHTML=html;
+  $$("#calGrid .cal-day").forEach(b=>b.addEventListener("click",()=>{calSelected=b.dataset.day;renderCalendar();}));
+  const sel=calSelected||today;
+  $("#calDayTitle").textContent="Posts on "+new Date(sel+"T12:00").toLocaleDateString("en-IN",{dateStyle:"full"});
+  const dayPosts=(byDay[sel]||[]);
+  $("#calDayPosts").innerHTML=dayPosts.length?dayPosts.map(postHtml).join(""):'<div class="empty">No posts on this day. Compose one and schedule it for this date.</div>';
+  bindPostActions($("#calDayPosts"));
+}
+const SAMPLE_ANALYTICS={instagram:[4200,5100,4800,6300,5900,7200,8100],facebook:[2600,2400,3100,2900,3400,3200,3800],
+  x:[1800,2200,1950,2600,2400,2900,3300],linkedin:[950,1100,1020,1350,1280,1500,1680],youtube:[5400,5900,5600,6800,7200,7900,8600]};
+function renderAnalytics(){
+  const plat=$("#analyticsPlatform").value, metric=$("#analyticsMetric").value;
+  const factor=metric==="impressions"?1:metric==="engagement"?0.062:0.021;
+  const keys=plat==="all"?Object.keys(SAMPLE_ANALYTICS):[plat];
+  const series=Array.from({length:7},(_,i)=>Math.round(keys.reduce((a,k)=>a+SAMPLE_ANALYTICS[k][i],0)*factor));
+  const total=series.reduce((a,b)=>a+b,0),max=Math.max(...series);
+  const labels=Array.from({length:7},(_,i)=>new Date(Date.now()-(6-i)*86400e3).toLocaleDateString("en-IN",{weekday:"short"}));
+  $("#analyticsStats").innerHTML=
+    `<div class="stat"><b>${total.toLocaleString("en-IN")}</b><span>Total ${metric} (sample)</span></div>
+     <div class="stat"><b>${Math.round(total/7).toLocaleString("en-IN")}</b><span>Daily average (sample)</span></div>
+     <div class="stat"><b>${posts().filter(p=>p.status==="scheduled").length}</b><span>Posts in simulated queue</span></div>
+     <div class="stat"><b>${posts().length}</b><span>Total posts in workspace</span></div>`;
+  $("#analyticsChart").innerHTML=series.map((v,i)=>`<div class="chart-col"><small><b>${v.toLocaleString("en-IN")}</b></small><div class="chart-bar" style="height:${Math.max(4,v/max*72)}%"></div><small>${labels[i]}</small></div>`).join("");
+  $("#analyticsNote").textContent=`Sample ${metric} for ${plat==="all"?"all platforms":PLATFORMS[plat].name}, last 7 days. Connect official platform APIs for real analytics.`;
+}
+function planned(){try{return JSON.parse(localStorage.getItem("sms_oauth_planned")||"[]");}catch(e){return[];}}
+function renderConnect(){
+  const plan=planned();
+  $("#connectList").innerHTML=Object.entries(PLATFORMS).map(([k,p])=>`
+    <div class="connect-row"><div><strong>${p.name}</strong>
+      <small>Status: not connected${plan.includes(k)?" · OAuth setup planned":""} · Official OAuth only — no password is ever requested.</small></div>
+      <button class="btn btn-ghost btn-sm connect-btn" data-plat="${k}" type="button">How to connect</button></div>`).join("");
+  $$(".connect-btn").forEach(b=>b.addEventListener("click",()=>openOAuth(b.dataset.plat)));
+}
+function openOAuth(k){
+  oauthPlatform=k;const p=PLATFORMS[k];
+  $("#oauthTitle").textContent=`Connect ${p.name} with official OAuth`;
+  $("#oauthBody").innerHTML=`<p class="muted">Real publishing is <strong>not connected</strong> in this demo or the base build, and nothing here asks for your ${p.name} password.</p>
+    <ol><li>Create your own developer app: ${p.oauth}</li>
+    <li>Add the app credentials server-side in the full PHP app (never in browser code).</li>
+    <li>When connecting, you sign in on ${p.name}’s own website and approve only the permissions requested.</li>
+    <li>The app stores the OAuth token encrypted; you can revoke access anytime from ${p.name} settings.</li>
+    <li>Until then, export or copy posts from the queue and publish manually.</li></ol>`;
+  $("#oauthModal").classList.add("open");
+}
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function loadSamples(announce=true){
+  const day=n=>{const d=new Date(Date.now()+n*86400e3);d.setHours(10,0,0,0);return d.toISOString().slice(0,16);};
+  const samples=[
+    {id:uid(),caption:"New collection drops this Friday. Tell us your favorite color below. #launch #smallbusiness",platforms:["instagram","facebook"],link:"",media:"https://example.com/sample/launch.jpg",when:day(1),tz:"Asia/Kolkata",status:"scheduled",createdAt:new Date().toISOString()},
+    {id:uid(),caption:"Three lessons from shipping our first product — a short thread for fellow founders.",platforms:["x","linkedin"],link:"https://example.com/blog/lessons",media:"",when:day(2),tz:"Asia/Kolkata",status:"scheduled",createdAt:new Date().toISOString()},
+    {id:uid(),caption:"We are hiring a content designer. Here is what the role looks like and how to apply.",platforms:["linkedin"],link:"",media:"",when:day(3),tz:"Asia/Kolkata",status:"pending",createdAt:new Date().toISOString()},
+    {id:uid(),caption:"Weekend workshop photos are almost ready to share. #behindthescenes",platforms:["instagram"],link:"",media:"",when:"",tz:"Asia/Kolkata",status:"draft",createdAt:new Date().toISOString()}
+  ];
+  savePosts([...samples,...posts()]);
+  if(announce)toast("Sample posts added to your workspace (fictional content).");
+}
+/* wiring */
+$$(".tab-btn").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("#caption").addEventListener("input",renderCounters);
+$$(".tag-btn").forEach(b=>b.addEventListener("click",()=>{
+  const c=$("#caption");c.value=(c.value.trim()?c.value.trim()+" ":"")+b.dataset.tags;renderCounters();c.focus();
+}));
+$("#scheduleBtn").addEventListener("click",()=>submitPost("scheduled"));
+$("#draftBtn").addEventListener("click",()=>submitPost("draft"));
+$("#pendingBtn").addEventListener("click",()=>submitPost("pending"));
+$("#clearBtn").addEventListener("click",()=>{clearComposer();toast("Composer cleared.");});
+["filterStatus","filterPlatform"].forEach(id=>$("#"+id).addEventListener("change",renderPosts));
+$("#filterSearch").addEventListener("input",renderPosts);
+$("#exportCsvBtn").addEventListener("click",()=>{
+  const escCsv=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[["caption","platforms","status","scheduled_local","timezone","link_url","media_url"].join(",")];
+  posts().forEach(p=>lines.push([escCsv(p.caption),escCsv(p.platforms.join("|")),p.status,escCsv(p.when),escCsv(p.tz),escCsv(p.link),escCsv(p.media)].join(",")));
+  download("social-posts-export.csv",lines.join("\n"),"text/csv");toast("CSV exported for manual posting / import.");
+});
+$("#exportJsonBtn").addEventListener("click",()=>{download("social-posts-export.json",JSON.stringify(posts(),null,2),"application/json");toast("JSON exported.");});
+$("#clearAllBtn").addEventListener("click",()=>{savePosts([]);toast("All posts deleted from this browser.");});
+$("#heroSampleBtn").addEventListener("click",()=>{loadSamples();switchTab("queue");document.querySelector("#tool").scrollIntoView({behavior:"smooth"});});
+$("#calPrev").addEventListener("click",()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();});
+$("#calNext").addEventListener("click",()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();});
+$("#calToday").addEventListener("click",()=>{calCursor=new Date();calSelected=new Date().toISOString().slice(0,10);renderCalendar();});
+["analyticsPlatform","analyticsMetric"].forEach(id=>$("#"+id).addEventListener("change",renderAnalytics));
+$("#oauthCloseBtn").addEventListener("click",()=>$("#oauthModal").classList.remove("open"));
+$("#oauthModal").addEventListener("click",e=>{if(e.target.id==="oauthModal")e.currentTarget.classList.remove("open");});
+$("#oauthPlanBtn").addEventListener("click",()=>{
+  const plan=planned();if(oauthPlatform&&!plan.includes(oauthPlatform))plan.push(oauthPlatform);
+  localStorage.setItem("sms_oauth_planned",JSON.stringify(plan));renderConnect();
+  $("#oauthModal").classList.remove("open");toast("OAuth setup marked as planned. No account was connected and no password was requested.");
+});
+$$(".plan-btn").forEach(b=>b.addEventListener("click",()=>{
+  localStorage.setItem("sms_plan",b.dataset.plan);
+  $("#planStatus").textContent=`${b.dataset.plan} selected in this demo browser. Sample pricing only — no checkout or charge exists in this build.`;
+  toast(`${b.dataset.plan} plan selected (demo only, no payment).`);
+}));
+$$(".faq-q").forEach(q=>q.addEventListener("click",()=>{
+  const item=q.parentElement,open=item.classList.toggle("open");q.querySelector("span").textContent=open?"−":"+";
+}));
+const menuBtn=$("#menuBtn"),navLinks=$("#navLinks");
+menuBtn.addEventListener("click",()=>{const open=navLinks.classList.toggle("open");menuBtn.setAttribute("aria-expanded",open);});
+navLinks.addEventListener("click",e=>{if(e.target.tagName==="A"){navLinks.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}});
+/* init */
+(function init(){
+  Object.entries(PLATFORMS).forEach(([k,p])=>{
+    $("#filterPlatform").insertAdjacentHTML("beforeend",`<option value="${k}">${p.name}</option>`);
+    $("#analyticsPlatform").insertAdjacentHTML("beforeend",`<option value="${k}">${p.name} (sample)</option>`);
+  });
+  const d=new Date(Date.now()+86400e3);d.setMinutes(0);$("#when").value=d.toISOString().slice(0,16);
+  calSelected=new Date().toISOString().slice(0,10);
+  renderPicker();renderCounters();renderConnect();
+  if(!posts().length)loadSamples(false);
+  renderPosts();renderCalendar();renderAnalytics();
+  const plan=localStorage.getItem("sms_plan");
+  if(plan)$("#planStatus").textContent=`${plan} selected in this demo browser. Sample pricing only — no checkout or charge exists in this build.`;
+})();
+/* headless self-test: open with #selftest */
+if(location.hash==="#selftest"){
+  const keep={};["sms_posts","sms_plan","sms_oauth_planned"].forEach(k=>keep[k]=localStorage.getItem(k));
+  const out=[];const ok=(n,c)=>out.push((c?"PASS ":"FAIL ")+n);
+  (async()=>{try{
+    localStorage.removeItem("sms_posts");loadSamples(false);
+    ok("sample posts seeded",posts().length===4);
+    switchTab("queue");ok("queue renders posts",document.querySelectorAll("#postList .post-item").length===4);
+    $("#filterStatus").value="draft";renderPosts();ok("status filter works",document.querySelectorAll("#postList .post-item").length===1);
+    $("#filterStatus").value="all";$("#filterPlatform").value="linkedin";renderPosts();
+    ok("platform filter works",document.querySelectorAll("#postList .post-item").length===2);
+    $("#filterPlatform").value="all";$("#filterSearch").value="hiring";renderPosts();
+    ok("search filter works",document.querySelectorAll("#postList .post-item").length===1);
+    $("#filterSearch").value="";renderPosts();
+    switchTab("compose");selected=new Set(["x"]);renderPicker();
+    $("#caption").value="x".repeat(281);renderCounters();
+    ok("x over-limit blocks schedule",$("#scheduleBtn").disabled===true);
+    $("#caption").value="Hello world https://example.com/a/very/long/path";renderCounters();
+    ok("x url counts as 23",$("#counters").textContent.includes("35"));
+    document.querySelector(".tag-btn").click();ok("hashtag helper works",$("#caption").value.includes("#smallbusiness"));
+    selected=new Set(["instagram","x"]);renderPicker();$("#caption").value="Self test scheduled post #demo";
+    const d=new Date(Date.now()+2*86400e3);$("#when").value=d.toISOString().slice(0,16);renderCounters();
+    submitPost("scheduled");ok("schedule adds to queue",posts().some(p=>p.caption.includes("Self test scheduled")));
+    $("#caption").value="Self test draft";selected=new Set(["facebook"]);renderPicker();renderCounters();submitPost("draft");
+    ok("draft saves",posts().some(p=>p.caption==="Self test draft"&&p.status==="draft"));
+    const draft=posts().find(p=>p.caption==="Self test draft");
+    duplicatePost(draft.id);ok("duplicate works",posts().filter(p=>p.caption==="Self test draft").length===2);
+    editPost(draft.id);ok("edit loads composer",$("#caption").value==="Self test draft"&&editingId===draft.id);
+    clearComposer();setStatus(draft.id,"scheduled");
+    ok("move to queue works",posts().find(p=>p.id===draft.id).status==="scheduled");
+    deletePost(draft.id);ok("delete works",!posts().some(p=>p.id===draft.id));
+    switchTab("calendar");ok("calendar renders days",document.querySelectorAll("#calGrid .cal-day").length>=28);
+    $("#calNext").click();ok("calendar next month works",$("#calTitle").textContent.length>4);$("#calToday").click();
+    switchTab("analytics");renderAnalytics();
+    ok("analytics chart renders",document.querySelectorAll("#analyticsChart .chart-col").length===7);
+    $("#analyticsMetric").value="engagement";renderAnalytics();ok("analytics metric switch works",$("#analyticsNote").textContent.includes("engagement"));
+    openOAuth("instagram");ok("oauth modal explains official flow",$("#oauthModal").classList.contains("open")&&$("#oauthBody").textContent.includes("password"));
+    $("#oauthPlanBtn").click();ok("oauth planned mark works",planned().includes("instagram"));
+    ok("no password fields anywhere",!document.querySelector("input[type=password]"));
+    document.querySelector(".plan-btn[data-plan='Business']").click();
+    ok("plan select works",localStorage.getItem("sms_plan")==="Business");
+    document.querySelector(".faq-q").click();ok("faq accordion works",document.querySelector(".faq-item").classList.contains("open"));
+    menuBtn.click();ok("mobile menu toggles",navLinks.classList.contains("open"));menuBtn.click();
+    ok("export data available",posts().length>0);
+  }catch(e){out.push("FAIL exception "+e.message);}
+  ["sms_posts","sms_plan","sms_oauth_planned"].forEach(k=>keep[k]===null?localStorage.removeItem(k):localStorage.setItem(k,keep[k]));
+  const pre=document.createElement("pre");pre.id="selftest-results";pre.textContent=out.join("\n");document.body.appendChild(pre);
+  document.title="SELFTEST "+out.filter(x=>x.startsWith("PASS")).length+"/"+out.length;})();
+}
+</script>
+</body>
+</html>

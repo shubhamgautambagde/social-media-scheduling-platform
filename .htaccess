@@ -1,0 +1,7 @@
+# Point your domain document root at public/ if possible. If you cannot,
+# this routes requests into public/ and blocks sensitive paths.
+RewriteEngine On
+RewriteRule ^(app|database|scripts|storage|tests|config\.php) - [F,L]
+RewriteRule ^$ public/index.php [L]
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]
